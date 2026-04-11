@@ -101,30 +101,7 @@ const AdminFeedbackDetail = () => {
     }
   };
 
-  const handleRequestAccess = async () => {
-      try {
-          await api.post(`/feedback/${id}/request-chat`);
-          setToast('Chat access requested successfully!');
-          setTimeout(() => setToast(''), 3000);
-          // Refresh feedback to show pending state
-          const { data } = await api.get(`/feedback/${id}`);
-          setFeedback(data);
-      } catch (err) {
-          setError(err.response?.data?.message || 'Access request failed.');
-      }
-  };
 
-  const handleGrantAccess = async (userId) => {
-      try {
-          await api.post(`/feedback/${id}/grant-chat`, { userId });
-          setToast('Access granted to team member!');
-          setTimeout(() => setToast(''), 3000);
-          const { data } = await api.get(`/feedback/${id}`);
-          setFeedback(data);
-      } catch (err) {
-          setError('Failed to grant access.');
-      }
-  };
 
   const fmt = (d) =>
     new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -225,53 +202,12 @@ const AdminFeedbackDetail = () => {
 
                 <div className="investigation-section">
                   <h3 className="section-label-pro">Interactive Support Chat</h3>
-                  {userProfile?.role === 'admin' ? (
-                      <>
-                        {feedback.chatAccessRequests?.length > 0 && (
-                            <div className="access-requests-banner">
-                                <Icon d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" size={16} />
-                                <span>{feedback.chatAccessRequests.length} Team Access Requests Pending</span>
-                                <div className="grant-actions-mini">
-                                    {feedback.chatAccessRequests.map(reqId => (
-                                        <button key={reqId} className="btn-grant-pro" onClick={() => handleGrantAccess(reqId)}>Grant Case Access</button>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                        <ChatBox 
-                          feedbackId={feedback._id} 
-                          initialMessages={feedback.messages} 
-                          isResolved={feedback.status === 'resolved'}
-                          currentUser={userProfile}
-                        />
-                      </>
-                  ) : userProfile?.role === 'team' ? (
-                      feedback.permittedTeamMembers?.includes(userProfile._id) ? (
-                        <ChatBox 
-                          feedbackId={feedback._id} 
-                          initialMessages={feedback.messages} 
-                          isResolved={feedback.status === 'resolved'}
-                          currentUser={userProfile}
-                        />
-                      ) : (
-                        <div className="chat-restricted-box">
-                            <Icon d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" size={32} className="lock-spin-pro" />
-                            <p>Vault Access Restricted: This case requires active authorization from a Main Administrator before team participation is enabled.</p>
-                            {feedback.chatAccessRequests?.includes(userProfile._id) ? (
-                                <button className="btn-requested-pro" disabled>Access Request Pending...</button>
-                            ) : (
-                                <button className="btn-request-access-pro" onClick={handleRequestAccess}>Request Chat Access</button>
-                            )}
-                        </div>
-                      )
-                  ) : (
-                      <ChatBox 
-                        feedbackId={feedback._id} 
-                        initialMessages={feedback.messages} 
-                        isResolved={feedback.status === 'resolved'}
-                        currentUser={userProfile}
-                      />
-                  )}
+                  <ChatBox 
+                    feedbackId={feedback._id} 
+                    initialMessages={feedback.messages} 
+                    isResolved={feedback.status === 'resolved'}
+                    currentUser={userProfile}
+                  />
                 </div>
 
                 {feedback.status === 'resolved' && feedback.resolvedAt && (
